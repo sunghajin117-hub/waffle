@@ -1,0 +1,728 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>와플中학교 예약</title>
+<meta name="theme-color" content="#FFE6A3">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#FFE6A3;--ink:#3B2314;--red:#C8352B;--card:#fff;--cream:#FFF4D6;--pink:#FDE2DF;--line:#3B2314;--muted:#7a5a44;--ok:#2f7d4a}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink)}
+body{font:16px/1.5 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);-webkit-tap-highlight-color:transparent}
+h1,h2,h3,.jua{font-family:Jua,"Noto Sans KR",sans-serif;font-weight:400;margin:0;line-height:1.1}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;touch-action:manipulation}
+button:focus-visible,input:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+input{font:inherit;font-size:16px}
+button:disabled{opacity:.45;cursor:not-allowed}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;min-height:52px;padding:10px 18px;border-radius:999px;background:var(--ink);color:#FFE6A3;font-weight:700;font-size:17px;width:100%}
+.btn.red{background:var(--red);color:#fff}
+.btn.line{background:transparent;color:var(--ink);border:2.5px solid var(--ink)}
+.btn.small{min-height:44px;font-size:15px;width:auto;padding:8px 16px}
+.card{background:var(--card);border:3px solid var(--line);border-radius:22px;padding:18px}
+.pill{display:inline-block;background:var(--ink);color:#FFE6A3;font-weight:700;border-radius:999px;padding:5px 14px;font-size:14px}
+.red{color:var(--red)}
+.muted{color:var(--muted)}
+#toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(16px);opacity:0;pointer-events:none;background:var(--ink);color:#fff;padding:12px 18px;border-radius:14px;font-weight:700;transition:transform .25s,opacity .25s;z-index:50;max-width:calc(100% - 32px);text-align:center}
+#toast.on{transform:translateX(-50%) translateY(0);opacity:1}
+.modal{position:fixed;inset:0;background:rgba(40,20,10,.55);display:grid;place-items:center;padding:20px;z-index:40}
+.modal .card{max-width:420px;width:100%;display:grid;gap:14px}
+.modal .acts{display:flex;gap:10px}
+.modal .acts .btn{flex:1}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+/* ===== 손님 화면 ===== */
+.cwrap{max-width:560px;margin:0 auto;padding:16px 16px 40px;display:grid;gap:16px}
+.top h1{font-size:46px;color:var(--red);margin-top:10px}
+.top h1 b{color:var(--ink);font-weight:400}
+.top p{margin:8px 0 0;font-weight:700}
+.eta{margin-top:12px;background:var(--cream);border:2.5px dashed var(--ink);border-radius:16px;padding:10px 14px;font-weight:700}
+.eta b{color:var(--red);font-size:20px}
+.row{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.row h2{font-size:34px}
+.price{font-family:Jua,sans-serif;font-size:30px}
+.sub{margin:14px 0 8px;font-weight:700}
+.chips{display:grid;gap:8px}
+.chip{min-height:50px;border-radius:14px;background:var(--cream);font-weight:700;font-size:18px;text-align:start;padding:10px 14px;border:2.5px solid transparent}
+.chip.pink{background:var(--pink)}
+.chip[aria-pressed=true]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.chip[aria-pressed=true]::before{content:"✓ ";color:var(--red)}
+.tops{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.top-b{min-height:56px;border-radius:14px;border:2px dotted var(--ink);padding:8px 12px;text-align:start;display:grid}
+.top-b span{font-weight:700}
+.top-b small{color:var(--muted);font-weight:700}
+.top-b[aria-pressed=true]{background:var(--ink);color:#FFE6A3;border-style:solid}
+.top-b[aria-pressed=true] small{color:#FFE6A3}
+#addW{margin-top:16px}
+.duo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.dark{background:var(--ink);color:#FFE6A3;border-radius:22px;padding:16px;display:grid;gap:6px}
+.dark h3{font-size:26px}
+.dark .price{font-size:24px;color:#fff}
+.dark button{min-height:46px;border-radius:999px;background:#FFE6A3;color:var(--ink);font-weight:700;margin-top:4px}
+.cart{list-style:none;margin:10px 0;padding:0;display:grid;gap:8px}
+.cart li{display:flex;gap:10px;align-items:center;background:var(--cream);border-radius:12px;padding:8px 8px 8px 12px}
+.cart li div{flex:1}
+.cart li small{display:block;color:var(--muted)}
+.cart li .x{width:44px;height:44px;border-radius:50%;font-size:22px;font-weight:700}
+.empty{color:var(--muted);margin:10px 0}
+label.f{display:grid;gap:6px;font-weight:700;margin-top:6px}
+label.f input{min-height:50px;border:2.5px solid var(--ink);border-radius:12px;padding:8px 12px;background:#fff;color:var(--ink)}
+.total{display:flex;justify-content:space-between;align-items:baseline;margin:14px 0 4px;font-weight:700}
+.total b{font-family:Jua,sans-serif;font-size:30px;color:var(--red);font-weight:400}
+.note{margin:0 0 12px;color:var(--muted);font-size:14px}
+.closed{background:var(--red);color:#fff;border-radius:16px;padding:14px;font-weight:700;text-align:center}
+/* 예약증 */
+.ticket{background:var(--card);border:3px solid var(--line);border-radius:26px;overflow:hidden}
+.ticket .head{background:var(--red);color:#fff;padding:16px;text-align:center}
+.ticket .head p{margin:0;font-weight:700}
+.ticket .no{font-family:Jua,sans-serif;font-size:96px;line-height:1}
+.ticket .no.wait{font-size:40px;padding:22px 0}
+.ticket .body{padding:16px;display:grid;gap:14px}
+.steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;text-align:center;font-size:14px;font-weight:700}
+.steps li{padding-top:10px;border-top:6px solid #eadbb5;color:var(--muted)}
+.steps li.on{border-color:var(--red);color:var(--ink)}
+.msg{background:var(--cream);border-radius:16px;padding:14px;font-weight:700;font-size:18px;text-align:center}
+.msg b{color:var(--red)}
+.msg.ready{background:var(--red);color:#fff;font-size:22px}
+.items{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.items li{display:flex;justify-content:space-between;gap:10px}
+.items li small{color:var(--muted)}
+.alertbox{display:grid;gap:10px}
+.alertbox p{margin:0}
+.ok{color:var(--ok);font-weight:700}
+.net{background:var(--ink);color:#FFE6A3;text-align:center;padding:8px;border-radius:12px;font-weight:700;font-size:14px}
+.ring{position:fixed;inset:0;background:var(--bg);color:var(--ink);display:grid;place-items:center;padding:20px;z-index:60;overflow:auto}
+.ring .rc{position:relative;width:min(100%,400px);background:#fff;border:4px solid var(--ink);border-radius:32px;padding:96px 24px 24px;text-align:center;display:grid;gap:12px;margin-top:84px;animation:glow 1.4s ease-in-out infinite}
+.ring .art{position:absolute;left:50%;top:-92px;width:184px;height:184px;margin-left:-92px;border-radius:50%;background:var(--bg);display:grid;place-items:center}
+.ring .art svg{width:150px;height:150px;animation:wob 1.4s ease-in-out infinite}
+.ring .tag{justify-self:center;background:var(--red);color:#fff;font-family:Jua,sans-serif;font-size:26px;border-radius:999px;padding:6px 22px}
+.ring .lbl{margin:6px 0 0;font-weight:700;color:var(--muted)}
+.ring .no{font-family:Jua,sans-serif;font-size:112px;line-height:.95;color:var(--red)}
+.ring .no small{font-size:44px;color:var(--ink)}
+.ring .tk{border-top:3px dotted var(--ink);padding-top:14px;font-weight:700;font-size:18px}
+.ring .tk b{display:block;font-family:Jua,sans-serif;font-weight:400;font-size:26px}
+.ring .btn{margin-top:4px}
+.ring .shop{margin:18px 0 0;text-align:center;font-family:Jua,sans-serif;font-size:22px}
+.ring .shop span{color:var(--red)}
+@keyframes glow{50%{box-shadow:0 0 0 10px rgba(200,53,43,.35)}}
+@keyframes wob{0%,100%{transform:rotate(-8deg)}50%{transform:rotate(6deg) translateY(-6px)}}
+.center{min-height:80vh;display:grid;place-content:center;text-align:center;gap:14px;padding:24px}
+</style>
+
+<style>
+/* ===== 패드 화면 ===== */
+.pad{min-height:100vh;display:flex;flex-direction:column}
+.bar{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:12px 18px;background:var(--ink);color:#FFE6A3}
+.bar h1{font-size:28px;margin-right:auto}
+.bar h1 span{color:#ff8a7e}
+.tabs{display:flex;gap:6px;flex-wrap:wrap}
+.tab{min-height:44px;padding:6px 16px;border-radius:999px;font-weight:700;color:#FFE6A3;border:2px solid #FFE6A3}
+.tab[aria-selected=true]{background:#FFE6A3;color:var(--ink)}
+.sw{min-height:44px;padding:6px 16px;border-radius:999px;font-weight:700;background:var(--ok);color:#fff}
+.sw.off{background:var(--red)}
+.dot{width:12px;height:12px;border-radius:50%;background:#6bd38b;display:inline-block}
+.dot.off{background:#ff6b5e}
+.cols{flex:1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;padding:14px}
+.col{background:rgba(255,255,255,.45);border-radius:20px;padding:12px;display:flex;flex-direction:column;gap:10px;min-height:300px}
+.col h2{font-size:24px;display:flex;justify-content:space-between;align-items:center}
+.col h2 em{font-style:normal;background:var(--ink);color:#FFE6A3;border-radius:999px;padding:0 12px;font-size:20px}
+.col.c-ready{background:var(--pink)}
+.oc{background:#fff;border:3px solid var(--line);border-radius:18px;padding:12px;display:grid;gap:8px}
+.oc.fresh{animation:pop 1.2s ease 3}
+@keyframes pop{50%{box-shadow:0 0 0 6px var(--red)}}
+.oh{display:flex;align-items:baseline;gap:10px}
+.ono{font-family:Jua,sans-serif;font-size:40px;line-height:1;color:var(--red)}
+.onm{font-weight:900;font-size:19px;flex:1;overflow-wrap:anywhere}
+.ago{font-size:13px;color:var(--muted);white-space:nowrap}
+.oi{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+.oi li{background:var(--cream);border-radius:10px;padding:6px 10px;font-weight:700}
+.oi li small{display:block;font-weight:400;color:var(--muted)}
+.ot{display:flex;justify-content:space-between;font-weight:700}
+.ob{display:flex;gap:8px;flex-wrap:wrap}
+.ob .btn{flex:1;min-height:50px;font-size:16px}
+.ob .undo{flex:none;width:auto;padding:0 14px;min-height:50px;border:2px solid var(--ink);border-radius:999px;font-weight:700;font-size:14px}
+.none{color:var(--muted);text-align:center;padding:24px 8px}
+.foot{padding:0 14px 18px}
+.foot details{background:rgba(255,255,255,.5);border-radius:16px;padding:12px 16px}
+.foot summary{font-weight:700;cursor:pointer;min-height:32px}
+.foot table{width:100%;border-collapse:collapse;margin-top:8px;font-size:14px}
+.foot td,.foot th{text-align:start;padding:6px;border-top:1px solid #e3cf9c}
+/* 손님용 표시 화면 */
+.disp{flex:1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.disp .l{padding:28px;display:grid;place-content:center;justify-items:center;text-align:center;gap:16px}
+.disp .l h2{font-size:44px;color:var(--red)}
+.qr{background:#fff;border:4px solid var(--ink);border-radius:24px;padding:14px;width:min(100%,380px)}
+.qr svg{display:block;width:100%;height:auto}
+.disp .l .eta{font-size:20px}
+.disp .r{background:var(--ink);color:#FFE6A3;padding:28px;display:grid;align-content:start;gap:22px}
+.disp .r h2{font-size:36px}
+.nums{display:flex;flex-wrap:wrap;gap:12px}
+.nums span{font-family:Jua,sans-serif;font-size:64px;line-height:1;background:var(--red);color:#fff;border-radius:18px;padding:10px 18px;min-width:110px;text-align:center}
+.nums.sm span{font-size:36px;background:transparent;border:3px solid #FFE6A3;color:#FFE6A3;min-width:70px;padding:6px 12px}
+.disp .r .none{color:#d9c38f;text-align:start;padding:0}
+.stopped{font-family:Jua,sans-serif;font-size:34px;color:#fff;background:var(--red);border-radius:20px;padding:30px}
+/* 설정 */
+.set{max-width:760px;width:100%;margin:0 auto;padding:18px;display:grid;gap:16px}
+.set h2{font-size:28px}
+.set .grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.set code,.set pre{background:var(--cream);border-radius:10px;padding:2px 6px;overflow-wrap:anywhere}
+.set pre{padding:12px;white-space:pre-wrap;margin:0;font-size:14px}
+.set ol{margin:0;padding-left:22px;display:grid;gap:6px}
+.set .acts{display:flex;gap:10px;flex-wrap:wrap}
+.err{color:var(--red);font-weight:700;margin:0}
+.pinpad{max-width:340px;margin:0 auto;display:grid;gap:14px;text-align:center}
+@media (max-width:820px){.cols{grid-template-columns:minmax(0,1fr)}.disp{grid-template-columns:minmax(0,1fr)}.set .grid2{grid-template-columns:minmax(0,1fr)}}
+</style>
+
+<div id="app"><div class="center"><h2>와플中학교</h2><p>불러오는 중…</p></div></div>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script src="qrcode.js"></script>
+<script>
+{
+'use strict';
+/* =========================================================
+   메뉴 — 홍보물 기준. 가격이나 메뉴를 바꾸려면 여기만 고치면 돼요.
+   ========================================================= */
+const MENU = {
+  waffle: { name: '와플', price: 6000 },
+  tea:    { name: '아이스티', price: 3500, desc: '1컵' },
+  ice:    { name: '아이스크림', price: 4500, desc: '단품' },
+};
+const JAMS = ['기본 (잼 없이)', '사과잼'];
+const TOPS = [['아이스크림', 3000], ['휘핑크림', 2000], ['블루베리', 1500], ['초코시럽', 1500], ['메이플시럽', 1500], ['딸기시럽', 1500]];
+const MAX_WAFFLES = 3;            // 한 번에 예약할 수 있는 와플 수
+const DEFAULTS = { min: 15, irons: 1, open: true }; // 와플 1개 굽는 시간(분), 와플 기계 수
+
+/* ---------- 공통 도구 ---------- */
+const $ = s => document.querySelector(s);
+const app = $('#app');
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const won = n => (Number(n) || 0).toLocaleString('ko-KR') + '원';
+const TS = { '.sv': 'timestamp' };
+const store = {
+  get(k, d = null) { try { const v = localStorage.getItem('waffle.' + k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set(k, v) { try { v === null ? localStorage.removeItem('waffle.' + k) : localStorage.setItem('waffle.' + k, JSON.stringify(v)); } catch (e) {} },
+};
+let toastT;
+function toast(msg) { const t = $('#toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), 2600); }
+function ask(msg, ok = '네', no = '아니요') {
+  return new Promise(res => {
+    const m = document.createElement('div');
+    m.className = 'modal';
+    m.innerHTML = `<div class="card" role="dialog" aria-modal="true"><h2></h2><div class="acts"><button class="btn line" data-v="0"></button><button class="btn red" data-v="1"></button></div></div>`;
+    m.querySelector('h2').textContent = msg;
+    m.querySelector('[data-v="0"]').textContent = no;
+    m.querySelector('[data-v="1"]').textContent = ok;
+    m.addEventListener('click', e => { const b = e.target.closest('[data-v]'); if (b || e.target === m) { m.remove(); res(!!(b && b.dataset.v === '1')); } });
+    document.body.appendChild(m);
+    m.querySelector('[data-v="1"]').focus();
+  });
+}
+function ago(t) {
+  if (!t) return '';
+  const m = Math.floor((Date.now() - t) / 60000);
+  return m < 1 ? '방금' : m < 60 ? m + '분 전' : Math.floor(m / 60) + '시간 전';
+}
+
+/* ---------- 소리 ---------- */
+let ac = null;
+function unlockAudio() { try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === 'suspended') ac.resume(); } catch (e) {} }
+function beep(seq = [880, 1175, 1568]) {
+  if (!ac) return;
+  try {
+    const t0 = ac.currentTime;
+    seq.forEach((f, i) => {
+      const o = ac.createOscillator(), g = ac.createGain(), s = t0 + i * 0.18;
+      o.type = 'triangle'; o.frequency.value = f;
+      g.gain.setValueAtTime(0.0001, s); g.gain.exponentialRampToValueAtTime(0.6, s + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, s + 0.17);
+      o.connect(g); g.connect(ac.destination); o.start(s); o.stop(s + 0.2);
+    });
+  } catch (e) {}
+}
+
+/* ---------- Firebase Realtime Database (REST) ---------- */
+function cleanDb(u) {
+  u = String(u || '').trim().replace(/\/+$/, '');
+  return /^https:\/\/[a-z0-9-]+(\.[a-z0-9-]+)*\.(firebaseio\.com|firebasedatabase\.app)$/i.test(u) ? u : null;
+}
+const params = new URLSearchParams(location.search);
+const qDb = cleanDb(params.get('db'));
+let DB = qDb || cleanDb(store.get('db'));
+const IS_PAD = location.hash === '#pad' || (!!store.get('pad') && !qDb);
+if (qDb && !IS_PAD) store.set('db', qDb);
+
+async function api(path, method = 'GET', body) {
+  const r = await fetch(`${DB}/waffle${path}.json`, { method, body: body === undefined ? undefined : JSON.stringify(body) });
+  let j = null; try { j = await r.json(); } catch (e) {}
+  if (!r.ok) throw new Error((j && j.error) || ('HTTP ' + r.status));
+  return j;
+}
+let tree = null, loaded = false, online = false, es = null, onData = () => {};
+function setAt(root, path, data) {
+  const parts = String(path).split('/').filter(Boolean);
+  if (!parts.length) return data;
+  root = root && typeof root === 'object' ? { ...root } : {};
+  let cur = root;
+  for (let i = 0; i < parts.length - 1; i++) {
+    const p = parts[i], nx = cur[p];
+    cur[p] = nx && typeof nx === 'object' ? { ...nx } : {};
+    cur = cur[p];
+  }
+  const last = parts[parts.length - 1];
+  if (data === null) delete cur[last]; else cur[last] = data;
+  return root;
+}
+function connect() {
+  if (es) es.close();
+  es = new EventSource(`${DB}/waffle.json`);
+  es.addEventListener('put', e => { const m = JSON.parse(e.data); tree = setAt(tree, m.path, m.data); loaded = online = true; onData(); });
+  es.addEventListener('patch', e => { const m = JSON.parse(e.data); for (const k in m.data) tree = setAt(tree, m.path + '/' + k, m.data[k]); online = true; onData(); });
+  es.addEventListener('cancel', () => { online = false; onData(); });
+  es.onerror = () => { online = false; onData(); if (es.readyState === 2) setTimeout(connect, 3000); };
+}
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState !== 'visible' || !DB) return;
+  if (!es || es.readyState === 2) connect();
+  if (!IS_PAD && ticketActive()) keepAwake();
+});
+const settings = () => ({ ...DEFAULTS, ...((tree && tree.settings) || {}) });
+const allOrders = () => Object.entries((tree && tree.orders) || {}).filter(([, o]) => o && typeof o === 'object').map(([id, o]) => ({ id, ...o }));
+const byNo = (a, b) => (a.no || 1e9) - (b.no || 1e9) || (a.t || 0) - (b.t || 0);
+const queue = () => allOrders().filter(o => o.status === 'wait' || o.status === 'bake').sort(byNo);
+function minutesFor(waffles) { const s = settings(); return waffles ? Math.ceil(waffles / Math.max(1, +s.irons || 1)) * (+s.min || 15) : 0; }
+function waitingWaffles() { return queue().reduce((n, o) => n + (o.waffles || 0), 0); }
+async function sha(s) {
+  const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('waffle-pin:' + s));
+  return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join('');
+}
+function customerLink() { return location.origin + location.pathname + '?db=' + encodeURIComponent(DB); }
+
+/* =========================================================
+   손님 화면 (QR로 들어온 휴대폰)
+   ========================================================= */
+let cart = [], draft = { jam: 0, tops: new Set() }, view = '';
+let myId = store.get('order');
+let swReg = null, wl = null, alertsOn = false, orderedAt = 0;
+const ticketActive = () => { const o = myOrder(); return !!(o && (o.status === 'wait' || o.status === 'bake' || o.status === 'ready')); };
+function myOrder() { return myId && tree && tree.orders && tree.orders[myId] ? { id: myId, ...tree.orders[myId] } : null; }
+async function keepAwake() { try { if ('wakeLock' in navigator && !wl) { wl = await navigator.wakeLock.request('screen'); wl.addEventListener('release', () => { wl = null; }); } } catch (e) {} }
+function notifyState() { return 'Notification' in window ? Notification.permission : 'none'; }
+async function enableAlerts() {
+  unlockAudio(); keepAwake();
+  if ('Notification' in window && Notification.permission === 'default') { try { await Notification.requestPermission(); } catch (e) {} }
+  beep([660, 880]);
+  alertsOn = true;
+  renderCustomer(true);
+}
+function pushNote(title, body) {
+  try {
+    if (notifyState() !== 'granted') return;
+    const opt = { body, tag: 'waffle-ready', renotify: true, requireInteraction: true, vibrate: [400, 200, 400, 200, 800], icon: 'icon-192.png', badge: 'icon-192.png' };
+    if (swReg) swReg.showNotification(title, opt); else new Notification(title, opt);
+  } catch (e) {}
+}
+let ringT = null;
+function ring(o) {
+  if ($('.ring')) return;
+  const el = document.createElement('div');
+  el.className = 'ring'; el.setAttribute('role', 'alertdialog');
+  el.innerHTML = `<div><div class="rc">
+    <div class="art" aria-hidden="true"><svg viewBox="0 0 160 160">
+      <g transform="rotate(-12 80 92)" stroke="#3B2314" stroke-width="5" stroke-linejoin="round">
+        <rect x="26" y="40" width="108" height="104" rx="16" fill="#E2A54A"/>
+        <g fill="#C67E2E" stroke="none">${[0, 1, 2, 3].map(i => [0, 1, 2, 3].map(j => `<rect x="${36 + i * 24}" y="${50 + j * 23}" width="17" height="16" rx="4"/>`).join('')).join('')}</g>
+        <path d="M30 104 C52 92 60 118 82 100 S118 82 132 96" fill="none" stroke-width="6" stroke-linecap="round"/>
+        <ellipse cx="88" cy="48" rx="34" ry="27" fill="#FFF4D6"/>
+        <path d="M66 44 q8-9 16 0 M84 38 q7-6 14 1" fill="none" stroke-width="3.5" stroke-linecap="round"/>
+        <circle cx="111" cy="30" r="10" fill="#C8352B"/>
+        <circle cx="46" cy="124" r="8" fill="#2E3F8C"/><circle cx="60" cy="132" r="8" fill="#2E3F8C"/><circle cx="40" cy="138" r="7" fill="#2E3F8C"/>
+      </g></svg></div>
+    <span class="tag">와플 완성!</span>
+    <p class="lbl">내 예약 번호</p>
+    <div class="no"><span></span><small>번</small></div>
+    <div class="tk">따끈할 때 받아 가세요<b>3학년 1반 부스로 와 주세요</b></div>
+    <button class="btn">확인했어요</button>
+  </div><p class="shop">와플<span>中</span>학교</p></div>`;
+  el.querySelector('.no span').textContent = o.no || '';
+  document.body.appendChild(el);
+  let n = 0;
+  const go = () => { beep(); try { navigator.vibrate && navigator.vibrate([400, 150, 400, 150, 700]); } catch (e) {} if (++n > 20) clearInterval(ringT); };
+  go(); clearInterval(ringT); ringT = setInterval(go, 2200);
+  el.querySelector('button').addEventListener('click', () => { clearInterval(ringT); el.remove(); document.title = '와플中학교 예약'; try { navigator.vibrate && navigator.vibrate(0); } catch (e) {} });
+}
+function checkRing(o) {
+  if (!o || o.status !== 'ready') return;
+  const key = o.id + ':' + (o.ping || o.readyAt || 1);
+  if (store.get('rang') === key) return;
+  store.set('rang', key);
+  document.title = '★ 와플 완성! 받아가세요';
+  ring(o);
+  pushNote(`${o.no || ''}번 와플 완성!`, '3학년 1반 부스로 와서 받아가세요.');
+}
+
+function renderCustomer(force) {
+  if (!DB) {
+    app.innerHTML = `<div class="center"><span class="pill" style="justify-self:center">사직중학교 3학년 1반 부스</span><h1 style="font-size:46px;color:var(--red)">와플中학교</h1><p style="font-weight:700">부스에 있는 패드의 QR코드를 찍어서 들어와 주세요.</p><p><a href="#pad" class="muted">부스 직원이라면: 패드 설정하기</a></p></div>`;
+    return;
+  }
+  if (myId) {
+    if (!loaded) { if (view !== 'load') { view = 'load'; app.innerHTML = `<div class="center"><h2>예약 정보를 불러오는 중…</h2></div>`; } return; }
+    renderTicket(); return;
+  }
+  if (view !== 'order' || force) { view = 'order'; drawOrderForm(); }
+  updateOrderLive();
+}
+
+function draftPrice() { let p = MENU.waffle.price; draft.tops.forEach(i => p += TOPS[i][1]); return p; }
+function cartWaffles() { return cart.filter(i => i.k === 'waffle').length; }
+function drawOrderForm() {
+  const jamBtns = JAMS.map((j, i) => `<button class="chip ${i ? 'pink' : ''}" data-jam="${i}" aria-pressed="${draft.jam === i}">${esc(j)}</button>`).join('');
+  const topBtns = TOPS.map(([n, p], i) => `<button class="top-b" data-top="${i}" aria-pressed="${draft.tops.has(i)}"><span>${esc(n)}</span><small>+${won(p)}</small></button>`).join('');
+  app.innerHTML = `<main class="cwrap">
+  <header class="top">
+    <span class="pill">사직중학교 3학년 1반 부스</span>
+    <h1>와플<b>中</b>학교</h1>
+    <p>와플은 굽는 데 15분쯤 걸려요. 미리 예약하고, 다 되면 알림 받고 가져가세요!</p>
+    <div class="eta" id="eta">대기 정보를 불러오는 중…</div>
+  </header>
+  <div class="closed" id="closed" hidden>지금은 예약을 잠시 멈췄어요. 부스에 직접 와 주세요!</div>
+  <section class="card" aria-labelledby="wf">
+    <div class="row"><h2 id="wf">와플</h2><span class="price red">${won(MENU.waffle.price)}</span></div>
+    <p class="sub">잼을 골라 주세요 · 잼 추가 비용 0원!</p>
+    <div class="chips" id="jams">${jamBtns}</div>
+    <p class="sub">토핑 추가 · 나만의 와플 완성하기</p>
+    <div class="tops" id="tops">${topBtns}</div>
+    <button class="btn red" id="addW">와플 담기 · <span id="wPrice">${won(draftPrice())}</span></button>
+  </section>
+  <section class="duo">
+    ${['tea', 'ice'].map(k => `<div class="dark"><h3>${esc(MENU[k].name)}</h3><small>${esc(MENU[k].desc)}</small><span class="price">${won(MENU[k].price)}</span><button data-add="${k}">+ 담기</button></div>`).join('')}
+  </section>
+  <section class="card" aria-labelledby="ct">
+    <h2 id="ct" style="font-size:30px">내 주문</h2>
+    <ul class="cart" id="cart"></ul>
+    <label class="f">이름 (부를 때 쓸 닉네임)<input id="nm" maxlength="12" autocomplete="nickname" placeholder="예: 2-3 김사직"></label>
+    <div class="total"><span>합계</span><b id="tot">0원</b></div>
+    <p class="note">결제는 와플을 받을 때 부스에서 해요.</p>
+    <button class="btn" id="go" disabled>예약하기</button>
+  </section>
+</main>`;
+  $('#nm').value = store.get('name', '');
+  drawCart();
+}
+function drawCart() {
+  const ul = $('#cart'); if (!ul) return;
+  ul.innerHTML = cart.length ? cart.map((it, i) => `<li><div><b>${esc(it.n)}</b>${it.o ? `<small>${esc(it.o)}</small>` : ''}</div><b>${won(it.p)}</b><button class="x" data-del="${i}" aria-label="빼기">×</button></li>`).join('')
+    : `<li class="empty" style="background:none">아직 담은 메뉴가 없어요.</li>`;
+  $('#tot').textContent = won(cart.reduce((s, it) => s + it.p, 0));
+  $('#go').disabled = !cart.length;
+}
+function updateOrderLive() {
+  const eta = $('#eta'); if (!eta) return;
+  const s = settings();
+  $('#closed').hidden = s.open !== false;
+  $('#go').disabled = !cart.length || s.open === false;
+  if (!loaded) { eta.textContent = online ? '대기 정보를 불러오는 중…' : '서버에 연결하는 중…'; return; }
+  const w = waitingWaffles();
+  eta.innerHTML = w ? `지금 대기 중인 와플 <b>${w}개</b> · 지금 예약하면 약 <b>${minutesFor(w + 1)}분</b> 뒤 완성` : `대기 없음! 지금 예약하면 약 <b>${minutesFor(1)}분</b> 뒤 완성`;
+}
+async function placeOrder() {
+  const nm = $('#nm').value.trim();
+  if (!cart.length) return;
+  if (!nm) { toast('이름(닉네임)을 적어 주세요'); $('#nm').focus(); return; }
+  if (settings().open === false) { toast('지금은 예약을 받지 않아요'); return; }
+  unlockAudio();
+  const go = $('#go'); go.disabled = true; go.textContent = '보내는 중…';
+  const body = { name: nm, items: cart, total: cart.reduce((s, it) => s + it.p, 0), waffles: cartWaffles(), status: 'wait', t: TS };
+  try {
+    const r = await api('/orders', 'POST', body);
+    myId = r.name; orderedAt = Date.now(); store.set('order', myId); store.set('name', nm); cart = [];
+    view = ''; renderCustomer();
+    enableAlerts();
+  } catch (e) {
+    toast('주문을 보내지 못했어요. 인터넷 연결을 확인해 주세요.');
+    go.disabled = false; go.textContent = '예약하기';
+  }
+}
+let lastTicketHtml = '';
+function renderTicket() {
+  const o = myOrder();
+  view = 'ticket';
+  if (!o && Date.now() - orderedAt < 20000) {
+    const h = `<div class="center"><h2>예약을 확인하는 중…</h2></div>`;
+    if (h !== lastTicketHtml) app.innerHTML = lastTicketHtml = h;
+    setTimeout(() => { if (!myOrder()) renderCustomer(); }, 4000);
+    return;
+  }
+  if (!o) {
+    const h = `<div class="center"><h2>예약을 찾을 수 없어요</h2><p>주문 목록이 초기화됐을 수 있어요.</p><button class="btn red" data-new>새로 주문하기</button></div>`;
+    if (h !== lastTicketHtml) app.innerHTML = lastTicketHtml = h;
+    return;
+  }
+  const st = o.status || 'wait';
+  const idx = { wait: 0, bake: 1, ready: 2, done: 3 }[st] ?? 0;
+  let msg;
+  if (st === 'wait' || st === 'bake') {
+    const q = queue(), i = q.findIndex(x => x.id === o.id);
+    const ahead = q.slice(0, Math.max(0, i)).reduce((n, x) => n + (x.waffles || 0), 0);
+    if (!o.waffles) msg = `음료·아이스크림은 금방 준비돼요!`;
+    else if (st === 'bake') msg = `지금 내 와플을 <b>굽고 있어요!</b><br>조금만 기다려 주세요.`;
+    else msg = ahead ? `내 앞에 와플 <b>${ahead}개</b> · 약 <b>${minutesFor(ahead + o.waffles)}분</b> 뒤 완성 예정` : `내 차례예요! 약 <b>${minutesFor(o.waffles)}분</b> 뒤 완성 예정`;
+  } else if (st === 'ready') msg = `완성됐어요! 3학년 1반 부스로 와서 받아가세요.`;
+  else if (st === 'done') msg = `받아가셨어요. 맛있게 드세요!`;
+  else msg = `예약이 취소됐어요.`;
+  const ns = notifyState(), on = alertsOn;
+  const alertHtml = (st === 'wait' || st === 'bake') ? `<section class="card alertbox">
+      <h2 style="font-size:24px">완성 알림</h2>
+      ${!on ? `<button class="btn red" data-alert>완성되면 알림 받기</button>` : `<p class="ok">소리·진동 알림이 켜져 있어요.</p>${ns === 'default' ? `<button class="btn small line" data-alert>휴대폰 알림도 받기</button>` : ''}`}
+      <p class="muted" style="font-size:14px">이 화면을 켜 둔 채로 기다리면 완성될 때 소리·진동·화면으로 알려 드려요.${ns === 'granted' ? ' 다른 앱을 보고 있으면 알림으로도 보내 드려요.' : ''} 화면을 끄거나 창을 닫으면 알림이 늦거나 안 올 수 있어요. 부스 화면에도 완성된 번호가 떠요.</p>
+    </section>` : '';
+  const h = `<main class="cwrap">
+  ${online ? '' : `<div class="net">연결이 끊겼어요 · 다시 연결하는 중…</div>`}
+  <section class="ticket">
+    <div class="head"><p>와플中학교 예약 번호</p>${o.no ? `<div class="no">${esc(o.no)}</div>` : `<div class="no wait">번호 받는 중…</div>`}<p>${esc(o.name)} 님</p></div>
+    <div class="body">
+      ${st === 'cancel' ? '' : `<ol class="steps">${['접수', '굽는 중', '완성', '수령'].map((s, i) => `<li class="${i <= idx ? 'on' : ''}">${s}</li>`).join('')}</ol>`}
+      <div class="msg ${st === 'ready' ? 'ready' : ''}">${msg}</div>
+      <ul class="items">${Object.values(o.items || {}).map(it => `<li><span>${esc(it.n)}${it.o ? ` <small>${esc(it.o)}</small>` : ''}</span><b>${won(it.p)}</b></li>`).join('')}
+        <li style="border-top:2px dashed var(--ink);padding-top:8px"><b>합계 (받을 때 결제)</b><b class="red">${won(o.total)}</b></li></ul>
+    </div>
+  </section>
+  ${alertHtml}
+  ${st === 'wait' ? `<button class="btn line" data-cancel>예약 취소하기</button>` : ''}
+  ${st === 'done' || st === 'cancel' ? `<button class="btn red" data-new>새로 주문하기</button>` : ''}
+</main>`;
+  if (h !== lastTicketHtml) app.innerHTML = lastTicketHtml = h;
+  if (st === 'wait' || st === 'bake' || st === 'ready') document.title = st === 'ready' ? '★ 와플 완성! 받아가세요' : `${o.no ? o.no + '번 · ' : ''}와플 기다리는 중`;
+  checkRing(o);
+}
+
+function startCustomer() {
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').then(r => { swReg = r; }).catch(() => {});
+  app.addEventListener('click', async e => {
+    const t = e.target.closest('button'); if (!t) return;
+    if (t.dataset.jam !== undefined) { draft.jam = +t.dataset.jam; document.querySelectorAll('[data-jam]').forEach(b => b.setAttribute('aria-pressed', +b.dataset.jam === draft.jam)); }
+    else if (t.dataset.top !== undefined) { const i = +t.dataset.top; draft.tops.has(i) ? draft.tops.delete(i) : draft.tops.add(i); t.setAttribute('aria-pressed', draft.tops.has(i)); $('#wPrice').textContent = won(draftPrice()); }
+    else if (t.id === 'addW') {
+      if (cartWaffles() >= MAX_WAFFLES) { toast(`와플은 한 번에 ${MAX_WAFFLES}개까지 예약할 수 있어요`); return; }
+      const tops = [...draft.tops].sort((a, b) => a - b).map(i => TOPS[i][0]);
+      cart.push({ k: 'waffle', n: '와플', o: [JAMS[draft.jam], ...tops].join(' · '), p: draftPrice() });
+      draft = { jam: 0, tops: new Set() };
+      document.querySelectorAll('[data-jam]').forEach(b => b.setAttribute('aria-pressed', b.dataset.jam === '0'));
+      document.querySelectorAll('[data-top]').forEach(b => b.setAttribute('aria-pressed', 'false'));
+      $('#wPrice').textContent = won(draftPrice());
+      drawCart(); updateOrderLive(); toast('와플을 담았어요');
+    }
+    else if (t.dataset.add) { const m = MENU[t.dataset.add]; cart.push({ k: t.dataset.add, n: m.name, o: m.desc || '', p: m.price }); drawCart(); updateOrderLive(); toast(m.name + '을(를) 담았어요'); }
+    else if (t.dataset.del !== undefined) { cart.splice(+t.dataset.del, 1); drawCart(); updateOrderLive(); }
+    else if (t.id === 'go') placeOrder();
+    else if (t.dataset.alert !== undefined) enableAlerts();
+    else if (t.dataset.cancel !== undefined) {
+      if (await ask('예약을 취소할까요?', '취소하기', '그대로 두기')) { try { await api('/orders/' + myId, 'PATCH', { status: 'cancel', cancelAt: TS, by: 'guest' }); } catch (err) { toast('취소하지 못했어요. 다시 시도해 주세요.'); } }
+    }
+    else if (t.dataset.new !== undefined) { myId = null; store.set('order', null); lastTicketHtml = ''; view = ''; document.title = '와플中학교 예약'; renderCustomer(true); }
+  });
+  onData = () => renderCustomer();
+  renderCustomer();
+  if (DB) connect();
+}
+
+/* =========================================================
+   패드 화면 (부스 직원용) — 주소 끝에 #pad
+   ========================================================= */
+let tab = 'orders', known = null, lastNo = 0;
+const pending = new Set();
+const RULES = `{
+  "rules": {
+    "waffle": { ".read": true, ".write": true }
+  }
+}`;
+function padSetup(err = '') {
+  app.innerHTML = `<div class="pad"><div class="bar"><h1>와플<span>中</span>학교 · 패드 처음 설정</h1></div>
+  <div class="set">
+    <section class="card" style="display:grid;gap:12px">
+      <h2>1. 주문 저장소 만들기 (Firebase, 무료)</h2>
+      <ol>
+        <li><b>console.firebase.google.com</b> 에 구글 계정으로 들어가서 <b>프로젝트 만들기</b> (이름: waffle 등, 애널리틱스는 꺼도 돼요)</li>
+        <li>왼쪽 메뉴 <b>빌드 → Realtime Database → 데이터베이스 만들기</b> (위치: 싱가포르, <b>테스트 모드</b>로 시작)</li>
+        <li><b>규칙</b> 탭에 아래 내용을 붙여넣고 <b>게시</b></li>
+        <li><b>데이터</b> 탭 위쪽의 주소(https://…firebasedatabase.app 또는 …firebaseio.com)를 복사</li>
+      </ol>
+      <pre id="rules">${esc(RULES)}</pre>
+      <div class="acts"><button class="btn small line" id="cpRules">규칙 복사</button></div>
+    </section>
+    <section class="card" style="display:grid;gap:12px">
+      <h2>2. 이 패드 연결하기</h2>
+      <label class="f">데이터베이스 주소<input id="dbu" inputmode="url" autocomplete="off" placeholder="https://waffle-xxxx-default-rtdb.asia-southeast1.firebasedatabase.app"></label>
+      <label class="f">직원 PIN (숫자 4자리 — 처음이면 새로 정하고, 이미 정했다면 같은 PIN)<input id="pin" inputmode="numeric" maxlength="4" autocomplete="off"></label>
+      ${err ? `<p class="err">${esc(err)}</p>` : ''}
+      <button class="btn red" id="link">연결하기</button>
+    </section>
+  </div></div>`;
+  $('#dbu').value = store.get('db') || '';
+  $('#cpRules').onclick = () => navigator.clipboard.writeText(RULES).then(() => toast('규칙을 복사했어요'), () => toast('직접 길게 눌러 복사해 주세요'));
+  $('#link').onclick = async () => {
+    unlockAudio();
+    const u = cleanDb($('#dbu').value), pin = $('#pin').value.trim();
+    if (!u) return padSetup('주소가 올바르지 않아요. https://로 시작하는 Firebase 주소 전체를 붙여넣어 주세요.');
+    if (!/^\d{4}$/.test(pin)) return padSetup('PIN은 숫자 4자리로 적어 주세요.');
+    DB = u;
+    $('#link').disabled = true; $('#link').textContent = '연결 확인 중…';
+    try {
+      const h = await sha(pin);
+      const s = await api('/settings');
+      if (s && s.pin && s.pin !== h) return padSetup('이미 다른 PIN으로 설정된 저장소예요. 처음 정한 PIN을 적어 주세요.');
+      if (!s || !s.pin) await api('/settings', 'PATCH', { ...DEFAULTS, ...(s || {}), pin: h });
+      store.set('db', u); store.set('pad', true); store.set('unlock', h);
+      startPad();
+    } catch (e) {
+      padSetup(/denied/i.test(e.message) ? '저장소에 접근할 수 없어요. 규칙을 붙여넣고 [게시]를 눌렀는지 확인해 주세요.' : '연결하지 못했어요. 주소와 인터넷 연결을 확인해 주세요. (' + e.message + ')');
+    }
+  };
+}
+function padLock(err = '') {
+  app.innerHTML = `<div class="pad"><div class="bar"><h1>와플<span>中</span>학교 · 주문 관리</h1></div>
+  <div class="set"><section class="card pinpad"><h2>직원 PIN</h2><input id="pin" class="f" style="min-height:56px;border:3px solid var(--ink);border-radius:14px;text-align:center;font-size:28px;letter-spacing:10px" inputmode="numeric" maxlength="4" autocomplete="off" aria-label="직원 PIN">
+  ${err ? `<p class="err">${esc(err)}</p>` : ''}<button class="btn red" id="unl">들어가기</button><button class="btn line small" id="reset" style="justify-self:center">다른 저장소에 연결하기</button></section></div></div>`;
+  $('#pin').focus();
+  const go = async () => { unlockAudio(); const h = await sha($('#pin').value.trim()); if (h === settings().pin) { store.set('unlock', h); renderPad(true); } else padLock('PIN이 맞지 않아요.'); };
+  $('#unl').onclick = go;
+  $('#pin').onkeydown = e => { if (e.key === 'Enter') go(); };
+  $('#reset').onclick = () => { store.set('pad', null); store.set('unlock', null); if (es) es.close(); padSetup(); };
+}
+function assignNumbers() {
+  const all = allOrders();
+  lastNo = Math.max(lastNo, ...all.map(o => +o.no || 0), 0);
+  all.filter(o => !o.no && o.status !== 'cancel' && !pending.has(o.id)).sort((a, b) => (a.t || 0) - (b.t || 0)).forEach(o => {
+    const no = ++lastNo; pending.add(o.id);
+    api('/orders/' + o.id, 'PATCH', { no }).catch(() => { pending.delete(o.id); });
+  });
+}
+function orderCard(o, fresh) {
+  const st = o.status;
+  const btns = st === 'wait' ? `<button class="btn" data-act="bake" data-id="${esc(o.id)}">굽기 시작</button><button class="undo" data-act="cancel" data-id="${esc(o.id)}">취소</button>`
+    : st === 'bake' ? `<button class="btn red" data-act="ready" data-id="${esc(o.id)}">완성! 알림 보내기</button><button class="undo" data-act="back" data-id="${esc(o.id)}">되돌리기</button>`
+    : `<button class="btn" data-act="done" data-id="${esc(o.id)}">받아감</button><button class="undo" data-act="ping" data-id="${esc(o.id)}">다시 알림</button><button class="undo" data-act="back" data-id="${esc(o.id)}">되돌리기</button>`;
+  const when = st === 'ready' ? '완성 ' + ago(o.readyAt) : st === 'bake' ? '굽기 ' + ago(o.bakeAt) : '주문 ' + ago(o.t);
+  return `<article class="oc ${fresh ? 'fresh' : ''}">
+    <div class="oh"><b class="ono">${o.no ? esc(o.no) : '…'}</b><span class="onm">${esc(o.name)}</span><span class="ago">${esc(when)}</span></div>
+    <ul class="oi">${Object.values(o.items || {}).map(it => `<li>${esc(it.n)}${it.o ? `<small>${esc(it.o)}</small>` : ''}</li>`).join('')}</ul>
+    <div class="ot"><span>합계</span><span>${won(o.total)}</span></div>
+    <div class="ob">${btns}</div></article>`;
+}
+let freshIds = new Set();
+function renderPad(force) {
+  if (!loaded) { app.innerHTML = `<div class="center"><h2>${online ? '주문을 불러오는 중…' : '저장소에 연결하는 중…'}</h2></div>`; return; }
+  const s = settings();
+  if (!s.pin || store.get('unlock') !== s.pin) { if (force || !$('#pin')) padLock(); return; }
+  if (tab === 'settings' && !force && $('#mins')) { const d = $('.bar .dot'), b = $('#openSw'); if (d) d.className = 'dot' + (online ? '' : ' off'); if (b) { b.className = 'sw' + (s.open === false ? ' off' : ''); b.textContent = s.open === false ? '예약 멈춤' : '예약 받는 중'; } return; }
+  const all = allOrders(), act = n => all.filter(o => o.status === n).sort(byNo);
+  const wait = act('wait'), bake = act('bake'), ready = act('ready');
+  const bar = `<div class="bar"><h1>와플<span>中</span>학교 · 주문 관리</h1>
+    <div class="tabs" role="tablist">
+      <button class="tab" role="tab" data-tab="orders" aria-selected="${tab === 'orders'}">주문 ${wait.length + bake.length + ready.length}</button>
+      <button class="tab" role="tab" data-tab="display" aria-selected="${tab === 'display'}">손님용 화면</button>
+      <button class="tab" role="tab" data-tab="settings" aria-selected="${tab === 'settings'}">설정</button>
+    </div>
+    <button class="sw ${s.open === false ? 'off' : ''}" id="openSw">${s.open === false ? '예약 멈춤' : '예약 받는 중'}</button>
+    <span class="dot ${online ? '' : 'off'}" title="${online ? '연결됨' : '연결 끊김'}"></span></div>`;
+  let body = '';
+  if (tab === 'orders') {
+    const col = (cls, title, list, empty) => `<section class="col ${cls}"><h2>${title}<em>${list.length}</em></h2>${list.length ? list.map(o => orderCard(o, freshIds.has(o.id))).join('') : `<p class="none">${empty}</p>`}</section>`;
+    const fin = all.filter(o => o.status === 'done' || o.status === 'cancel').sort((a, b) => (b.no || 0) - (a.no || 0));
+    const doneList = fin.filter(o => o.status === 'done');
+    const sales = doneList.reduce((n, o) => n + (o.total || 0), 0), wf = doneList.reduce((n, o) => n + (o.waffles || 0), 0);
+    body = `<div class="cols">${col('', '대기', wait, '새 예약이 들어오면 여기에 떠요')}${col('', '굽는 중', bake, '굽고 있는 와플이 없어요')}${col('c-ready', '완성 · 가져가길 기다리는 중', ready, '아직 없어요')}</div>
+    <div class="foot"><details><summary>받아감 ${doneList.length}건 · 와플 ${wf}개 · 매출 ${won(sales)} (취소 ${fin.length - doneList.length}건)</summary>
+      <table><thead><tr><th>번호</th><th>이름</th><th>상태</th><th>금액</th><th></th></tr></thead><tbody>
+      ${fin.map(o => `<tr><td>${esc(o.no || '-')}</td><td>${esc(o.name)}</td><td>${o.status === 'done' ? '받아감' : '취소' + (o.by === 'guest' ? '(손님)' : '')}</td><td>${won(o.total)}</td><td><button class="undo" style="min-height:44px;padding:0 12px;border:2px solid var(--ink);border-radius:999px" data-act="back" data-id="${esc(o.id)}">되돌리기</button></td></tr>`).join('') || '<tr><td colspan="5">아직 없어요</td></tr>'}
+      </tbody></table></details></div>`;
+  } else if (tab === 'display') {
+    const w = waitingWaffles();
+    let qr = '';
+    try { const q = qrcode(0, 'M'); q.addData(customerLink()); q.make(); qr = q.createSvgTag({ cellSize: 8, margin: 2, scalable: true }); } catch (e) { qr = '<p>QR코드를 만들지 못했어요</p>'; }
+    body = `<div class="disp"><section class="l">
+      ${s.open === false ? `<div class="stopped">지금은 예약을 잠시 멈췄어요</div>` : `<h2>QR 찍고 미리 예약!</h2><div class="qr" aria-label="예약 페이지 QR코드">${qr}</div>
+      <div class="eta">${w ? `대기 와플 <b>${w}개</b> · 지금 예약하면 약 <b>${minutesFor(w + 1)}분</b>` : `대기 없음 · 지금 예약하면 약 <b>${minutesFor(1)}분</b>`}</div>
+      <p style="margin:0;font-weight:700">완성되면 휴대폰으로 알려 드려요!</p>`}
+    </section><section class="r">
+      <div><h2>완성! 받아가세요</h2>${ready.length ? `<div class="nums">${ready.map(o => `<span>${esc(o.no || '…')}</span>`).join('')}</div>` : '<p class="none">아직 없어요</p>'}</div>
+      <div><h2>굽는 중</h2>${bake.length ? `<div class="nums sm">${bake.map(o => `<span>${esc(o.no || '…')}</span>`).join('')}</div>` : '<p class="none">-</p>'}</div>
+      <div><h2>대기</h2>${wait.length ? `<div class="nums sm">${wait.map(o => `<span>${esc(o.no || '…')}</span>`).join('')}</div>` : '<p class="none">-</p>'}</div>
+    </section></div>`;
+  } else {
+    body = `<div class="set">
+      <section class="card" style="display:grid;gap:12px"><h2>대기 시간 계산</h2>
+        <div class="grid2"><label class="f">와플 1개 굽는 시간 (분)<input id="mins" type="number" min="1" max="60" inputmode="numeric"></label>
+        <label class="f">와플 기계 수 (동시에 굽는 개수)<input id="irons" type="number" min="1" max="10" inputmode="numeric"></label></div>
+        <button class="btn red" id="saveSet">저장</button></section>
+      <section class="card" style="display:grid;gap:12px"><h2>손님 예약 주소</h2>
+        <p style="margin:0">QR코드에 들어 있는 주소예요. 단톡방에 올려도 돼요.</p><code id="clink"></code>
+        <div class="acts"><button class="btn small" id="cpLink">주소 복사</button><a class="btn small line" id="openLink" target="_blank" rel="noopener" style="text-decoration:none">손님 화면 열어 보기</a></div></section>
+      <section class="card" style="display:grid;gap:12px"><h2>정리</h2>
+        <p style="margin:0">축제 전에 테스트한 주문을 지울 때 쓰세요. 번호도 1번부터 다시 시작해요.</p>
+        <div class="acts"><button class="btn small red" id="wipe">모든 주문 지우기</button><button class="btn small line" id="unpair">이 패드 연결 해제</button></div></section>
+    </div>`;
+  }
+  app.innerHTML = `<div class="pad">${bar}${body}</div>`;
+  if (tab === 'settings') {
+    $('#mins').value = s.min; $('#irons').value = s.irons;
+    $('#clink').textContent = customerLink(); $('#openLink').href = customerLink();
+  }
+}
+function startPad() {
+  if (!DB) { padSetup(); return; }
+  document.addEventListener('pointerdown', unlockAudio);
+  app.onclick = async e => {
+    const t = e.target.closest('button'); if (!t) return;
+    if (t.dataset.tab) { tab = t.dataset.tab; renderPad(true); return; }
+    if (t.id === 'openSw') { const open = settings().open === false; await api('/settings', 'PATCH', { open }).catch(() => toast('저장하지 못했어요')); return; }
+    if (t.id === 'saveSet') {
+      const min = Math.min(60, Math.max(1, Math.round(+$('#mins').value || 15))), irons = Math.min(10, Math.max(1, Math.round(+$('#irons').value || 1)));
+      try { await api('/settings', 'PATCH', { min, irons }); toast('저장했어요'); } catch (err) { toast('저장하지 못했어요'); } return;
+    }
+    if (t.id === 'cpLink') { navigator.clipboard.writeText(customerLink()).then(() => toast('주소를 복사했어요'), () => toast('주소를 길게 눌러 복사해 주세요')); return; }
+    if (t.id === 'wipe') { if (await ask('모든 주문을 지울까요? 되돌릴 수 없어요.', '모두 지우기', '그만두기')) { try { await api('/orders', 'DELETE'); lastNo = 0; pending.clear(); toast('모든 주문을 지웠어요'); } catch (err) { toast('지우지 못했어요'); } } return; }
+    if (t.id === 'unpair') { if (await ask('이 패드의 연결을 해제할까요? (주문은 그대로 남아요)', '해제', '그만두기')) { store.set('pad', null); store.set('unlock', null); if (es) es.close(); location.hash = ''; location.reload(); } return; }
+    const id = t.dataset.id, act = t.dataset.act; if (!id || !act) return;
+    const o = allOrders().find(x => x.id === id); if (!o) return;
+    let patch = null;
+    if (act === 'bake') patch = { status: 'bake', bakeAt: TS };
+    else if (act === 'ready') patch = { status: 'ready', readyAt: TS };
+    else if (act === 'done') patch = { status: 'done', doneAt: TS };
+    else if (act === 'ping') { patch = { ping: TS }; toast(`${o.no}번 손님에게 다시 알렸어요`); }
+    else if (act === 'cancel') { if (!(await ask(`${o.no || ''}번 ${o.name} 님 예약을 취소할까요?`, '취소하기', '그대로 두기'))) return; patch = { status: 'cancel', cancelAt: TS, by: 'staff' }; }
+    else if (act === 'back') patch = { status: { bake: 'wait', ready: 'bake', done: 'ready', cancel: 'wait' }[o.status] || o.status };
+    if (!patch) return;
+    t.disabled = true;
+    try { await api('/orders/' + id, 'PATCH', patch); } catch (err) { t.disabled = false; toast('저장하지 못했어요. 인터넷 연결을 확인해 주세요.'); }
+  };
+  onData = () => {
+    if (!loaded) { renderPad(); return; }
+    const ids = allOrders().filter(o => o.status === 'wait').map(o => o.id);
+    if (known) { const nw = ids.filter(i => !known.has(i)); if (nw.length) { beep([523, 659, 784, 1047]); nw.forEach(i => freshIds.add(i)); setTimeout(() => { nw.forEach(i => freshIds.delete(i)); }, 4000); } }
+    known = new Set(allOrders().map(o => o.id));
+    if (settings().pin && store.get('unlock') === settings().pin) assignNumbers();
+    renderPad();
+  };
+  setInterval(() => { if (tab !== 'settings' && !document.querySelector('.modal')) renderPad(); }, 30000);
+  renderPad();
+  connect();
+}
+
+if (IS_PAD) startPad(); else startCustomer();
+window.addEventListener('hashchange', () => location.reload());
+}
+</script>
+</body>
+</html>
