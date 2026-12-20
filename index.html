@@ -116,6 +116,15 @@ label.f input{min-height:50px;border:2.5px solid var(--ink);border-radius:12px;p
 .ring .shop span{color:var(--red)}
 @keyframes glow{50%{box-shadow:0 0 0 10px rgba(200,53,43,.35)}}
 @keyframes wob{0%,100%{transform:rotate(-8deg)}50%{transform:rotate(6deg) translateY(-6px)}}
+.pay{text-align:center;justify-items:center}
+.pay .tag{background:var(--red);color:#fff;font-family:Jua,sans-serif;font-size:22px;border-radius:999px;padding:4px 18px}
+.pay h2{font-size:34px}
+.pay .amt{font-family:Jua,sans-serif;font-size:48px;color:var(--red);line-height:1}
+.pay p{margin:0;font-weight:700}
+.paid{border-radius:16px;padding:12px 14px;font-weight:700;text-align:center}
+.no-b{border:3px dashed var(--red)}
+.no-b b{display:block;color:var(--red);font-size:20px}
+.ok-b{background:#e3f3e8;color:var(--ok)}
 .center{min-height:80vh;display:grid;place-content:center;text-align:center;gap:14px;padding:24px}
 </style>
 
@@ -143,6 +152,7 @@ label.f input{min-height:50px;border:2.5px solid var(--ink);border-radius:12px;p
 .oh{display:flex;align-items:baseline;gap:10px}
 .ono{font-family:Jua,sans-serif;font-size:40px;line-height:1;color:var(--red)}
 .onm{font-weight:900;font-size:19px;flex:1;overflow-wrap:anywhere}
+.pb{font-size:13px;font-weight:700;border-radius:999px;padding:2px 8px;white-space:nowrap}.pb.n{background:var(--red);color:#fff}.pb.y{background:#e3f3e8;color:var(--ok)}
 .ago{font-size:13px;color:var(--muted);white-space:nowrap}
 .oi{list-style:none;margin:0;padding:0;display:grid;gap:4px}
 .oi li{background:var(--cream);border-radius:10px;padding:6px 10px;font-weight:700}
@@ -201,6 +211,8 @@ const MENU = {
 };
 const JAMS = ['기본 (잼 없이)', '사과잼'];
 const TOPS = [['아이스크림', 3000], ['휘핑크림', 2000], ['블루베리', 1500], ['초코시럽', 1500], ['메이플시럽', 1500], ['딸기시럽', 1500]];
+const PAY = '사직페이';            // 결제 수단 이름
+const UNIT = '원';                 // 금액 단위 (코인 등으로 바꿔도 돼요)
 const MAX_WAFFLES = 3;            // 한 번에 예약할 수 있는 와플 수
 const DEFAULTS = { min: 15, irons: 1, open: true }; // 와플 1개 굽는 시간(분), 와플 기계 수
 
@@ -208,7 +220,7 @@ const DEFAULTS = { min: 15, irons: 1, open: true }; // 와플 1개 굽는 시간
 const $ = s => document.querySelector(s);
 const app = $('#app');
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const won = n => (Number(n) || 0).toLocaleString('ko-KR') + '원';
+const won = n => (Number(n) || 0).toLocaleString('ko-KR') + UNIT;
 const TS = { '.sv': 'timestamp' };
 const store = {
   get(k, d = null) { try { const v = localStorage.getItem('waffle.' + k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
@@ -371,6 +383,20 @@ function checkRing(o) {
   pushNote(`${o.no || ''}번 와플 완성!`, '3학년 1반 부스로 와서 받아가세요.');
 }
 
+function payGuide(total) {
+  const m = document.createElement('div');
+  m.className = 'modal';
+  m.innerHTML = `<div class="card pay" role="dialog" aria-modal="true">
+    <span class="tag">주문 완료!</span>
+    <h2>옆에서 ${PAY}로<br>결제해 주세요</h2>
+    <div class="amt"></div>
+    <p>부스 옆 결제하는 곳에서 ${PAY}로 결제해 주세요.<br>결제가 확인되면 와플을 굽기 시작해요.</p>
+    <button class="btn red">알겠어요</button></div>`;
+  m.querySelector('.amt').textContent = won(total);
+  m.querySelector('button').addEventListener('click', () => { m.remove(); enableAlerts(); });
+  document.body.appendChild(m);
+  m.querySelector('button').focus();
+}
 function renderCustomer(force) {
   if (!DB) {
     app.innerHTML = `<div class="center"><span class="pill" style="justify-self:center">사직중학교 3학년 1반 부스</span><h1 style="font-size:46px;color:var(--red)">와플中학교</h1><p style="font-weight:700">부스에 있는 패드의 QR코드를 찍어서 들어와 주세요.</p><p><a href="#pad" class="muted">부스 직원이라면: 패드 설정하기</a></p></div>`;
@@ -413,8 +439,8 @@ function drawOrderForm() {
     <ul class="cart" id="cart"></ul>
     <label class="f">이름 (부를 때 쓸 닉네임)<input id="nm" maxlength="12" autocomplete="nickname" placeholder="예: 2-3 김사직"></label>
     <div class="total"><span>합계</span><b id="tot">0원</b></div>
-    <p class="note">결제는 와플을 받을 때 부스에서 해요.</p>
-    <button class="btn" id="go" disabled>예약하기</button>
+    <p class="note">결제는 ${PAY}로 해요. 주문한 뒤 부스 옆에서 결제해 주세요.</p>
+    <button class="btn" id="go" disabled>주문하기</button>
   </section>
 </main>`;
   $('#nm').value = store.get('name', '');
@@ -448,10 +474,10 @@ async function placeOrder() {
     const r = await api('/orders', 'POST', body);
     myId = r.name; orderedAt = Date.now(); store.set('order', myId); store.set('name', nm); cart = [];
     view = ''; renderCustomer();
-    enableAlerts();
+    payGuide(body.total);
   } catch (e) {
     toast('주문을 보내지 못했어요. 인터넷 연결을 확인해 주세요.');
-    go.disabled = false; go.textContent = '예약하기';
+    go.disabled = false; go.textContent = '주문하기';
   }
 }
 let lastTicketHtml = '';
@@ -492,10 +518,11 @@ function renderTicket() {
   <section class="ticket">
     <div class="head"><p>와플中학교 예약 번호</p>${o.no ? `<div class="no">${esc(o.no)}</div>` : `<div class="no wait">번호 받는 중…</div>`}<p>${esc(o.name)} 님</p></div>
     <div class="body">
+      ${st === 'cancel' ? '' : o.paid ? `<div class="paid ok-b">${PAY} 결제 완료 ✓</div>` : `<div class="paid no-b"><b>결제 대기 중</b>부스 옆에서 ${PAY}로 <span class="red">${won(o.total)}</span>을 결제해 주세요</div>`}
       ${st === 'cancel' ? '' : `<ol class="steps">${['접수', '굽는 중', '완성', '수령'].map((s, i) => `<li class="${i <= idx ? 'on' : ''}">${s}</li>`).join('')}</ol>`}
       <div class="msg ${st === 'ready' ? 'ready' : ''}">${msg}</div>
       <ul class="items">${Object.values(o.items || {}).map(it => `<li><span>${esc(it.n)}${it.o ? ` <small>${esc(it.o)}</small>` : ''}</span><b>${won(it.p)}</b></li>`).join('')}
-        <li style="border-top:2px dashed var(--ink);padding-top:8px"><b>합계 (받을 때 결제)</b><b class="red">${won(o.total)}</b></li></ul>
+        <li style="border-top:2px dashed var(--ink);padding-top:8px"><b>합계 (${PAY})</b><b class="red">${won(o.total)}</b></li></ul>
     </div>
   </section>
   ${alertHtml}
@@ -610,12 +637,12 @@ function assignNumbers() {
 }
 function orderCard(o, fresh) {
   const st = o.status;
-  const btns = st === 'wait' ? `<button class="btn" data-act="bake" data-id="${esc(o.id)}">굽기 시작</button><button class="undo" data-act="cancel" data-id="${esc(o.id)}">취소</button>`
+  const btns = st === 'wait' ? (o.paid ? `<button class="btn" data-act="bake" data-id="${esc(o.id)}">굽기 시작</button><button class="undo" data-act="unpay" data-id="${esc(o.id)}">결제 취소</button>` : `<button class="btn red" data-act="pay" data-id="${esc(o.id)}">결제 확인</button>`) + `<button class="undo" data-act="cancel" data-id="${esc(o.id)}">취소</button>`
     : st === 'bake' ? `<button class="btn red" data-act="ready" data-id="${esc(o.id)}">완성! 알림 보내기</button><button class="undo" data-act="back" data-id="${esc(o.id)}">되돌리기</button>`
     : `<button class="btn" data-act="done" data-id="${esc(o.id)}">받아감</button><button class="undo" data-act="ping" data-id="${esc(o.id)}">다시 알림</button><button class="undo" data-act="back" data-id="${esc(o.id)}">되돌리기</button>`;
   const when = st === 'ready' ? '완성 ' + ago(o.readyAt) : st === 'bake' ? '굽기 ' + ago(o.bakeAt) : '주문 ' + ago(o.t);
   return `<article class="oc ${fresh ? 'fresh' : ''}">
-    <div class="oh"><b class="ono">${o.no ? esc(o.no) : '…'}</b><span class="onm">${esc(o.name)}</span><span class="ago">${esc(when)}</span></div>
+    <div class="oh"><b class="ono">${o.no ? esc(o.no) : '…'}</b><span class="onm">${esc(o.name)}</span><span class="pb ${o.paid ? 'y' : 'n'}">${o.paid ? '결제 완료' : '미결제'}</span><span class="ago">${esc(when)}</span></div>
     <ul class="oi">${Object.values(o.items || {}).map(it => `<li>${esc(it.n)}${it.o ? `<small>${esc(it.o)}</small>` : ''}</li>`).join('')}</ul>
     <div class="ot"><span>합계</span><span>${won(o.total)}</span></div>
     <div class="ob">${btns}</div></article>`;
@@ -697,7 +724,9 @@ function startPad() {
     const id = t.dataset.id, act = t.dataset.act; if (!id || !act) return;
     const o = allOrders().find(x => x.id === id); if (!o) return;
     let patch = null;
-    if (act === 'bake') patch = { status: 'bake', bakeAt: TS };
+    if (act === 'pay') patch = { paid: true, paidAt: TS };
+    else if (act === 'unpay') { if (!(await ask(`${o.no || ''}번 결제 확인을 취소할까요?`, '결제 취소', '그대로 두기'))) return; patch = { paid: false }; }
+    else if (act === 'bake') patch = { status: 'bake', bakeAt: TS };
     else if (act === 'ready') patch = { status: 'ready', readyAt: TS };
     else if (act === 'done') patch = { status: 'done', doneAt: TS };
     else if (act === 'ping') { patch = { ping: TS }; toast(`${o.no}번 손님에게 다시 알렸어요`); }
